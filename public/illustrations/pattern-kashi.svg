@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Kashi tile pattern">
+  <rect width="120" height="120" fill="#1F4FA8" />
+  <g fill="none" stroke="#27A9B8" stroke-width="3" opacity="0.9">
+    <path d="M60 8 72 44 108 60 72 76 60 112 48 76 12 60 48 44Z" />
+    <circle cx="60" cy="60" r="14" />
+    <path d="M0 0 24 24 M120 0 96 24 M0 120 24 96 M120 120 96 96" />
+  </g>
+  <circle cx="60" cy="60" r="4" fill="#E2533F" />
+</svg>

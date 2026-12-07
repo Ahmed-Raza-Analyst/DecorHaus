@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="DécorHaus">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#152F68" />
+      <stop offset="1" stop-color="#1F4FA8" />
+    </linearGradient>
+    <pattern id="star" width="80" height="80" patternUnits="userSpaceOnUse">
+      <path d="M40 8 46 32 70 40 46 48 40 72 34 48 10 40 34 32Z" fill="#ffffff" opacity="0.05" />
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)" />
+  <rect width="1200" height="630" fill="url(#star)" />
+  <g transform="translate(80 90)">
+    <rect width="110" height="110" rx="26" fill="#ffffff" opacity="0.12" />
+    <path d="M55 18 63 45 90 36 81 63 108 55 99 82 126 90 99 98 108 125 81 117 90 144 63 135 55 162 47 135 20 144 29 117 2 108 29 99 20 72 47 81Z" fill="#ffffff" />
+    <circle cx="55" cy="90" r="12" fill="#E2533F" />
+  </g>
+  <text x="80" y="290" font-family="Georgia, serif" font-size="86" fill="#ffffff">DécorHaus</text>
+  <text x="80" y="370" font-family="Helvetica, Arial, sans-serif" font-size="38" fill="#DCE8FF">Interior design for Karachi homes,</text>
+  <text x="80" y="420" font-family="Helvetica, Arial, sans-serif" font-size="38" fill="#DCE8FF">priced for middle-class budgets.</text>
+  <g font-family="Helvetica, Arial, sans-serif" font-size="24" fill="#ffffff">
+    <rect x="80" y="470" width="220" height="52" rx="26" fill="#27A9B8" opacity="0.9" />
+    <text x="108" y="504">3D preview first</text>
+    <rect x="320" y="470" width="230" height="52" rx="26" fill="#ffffff" opacity="0.14" />
+    <text x="348" y="504">Fixed price</text>
+    <rect x="570" y="470" width="280" height="52" rx="26" fill="#ffffff" opacity="0.14" />
+    <text x="598" y="504">On-time guarantee</text>
+  </g>
+  <text x="80" y="585" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="#ffffff" opacity="0.75">ہر گھر کی سجاوٹ، آپ کے بجٹ میں</text>
+</svg>

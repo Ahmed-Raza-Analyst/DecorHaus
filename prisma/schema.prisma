@@ -1,0 +1,694 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  OWNER
+  DESIGNER
+  PROJECT_MANAGER
+  ACCOUNTS
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  VISIT_BOOKED
+  VISIT_DONE
+  QUOTE_SENT
+  WON
+  LOST
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  RESCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+enum QuoteStatus {
+  DRAFT
+  SENT
+  ACCEPTED
+  DECLINED
+  EXPIRED
+}
+
+enum ChangeOrderStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+enum ProjectStatus {
+  PLANNING
+  IN_PROGRESS
+  ON_HOLD
+  HANDOVER_DUE
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+  REFUNDED
+}
+
+enum PurchaseStatus {
+  ORDERED
+  DELIVERED
+  INVOICED
+  PAID
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  HIDDEN
+}
+
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum JobStatus {
+  QUEUED
+  SENT
+  FAILED
+}
+
+enum PartnerStatus {
+  NEW
+  REVIEWING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  phone        String?  @unique
+  email        String?  @unique
+  name         String?
+  passwordHash String?
+  role         Role     @default(CUSTOMER)
+  locale       String   @default("en")
+  notifyEmail  Boolean  @default(true)
+  notifyWhatsapp Boolean @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  ownedLeads       Lead[]            @relation("LeadOwner")
+  leads            Lead[]            @relation("LeadCustomer")
+  bookings         Booking[]          @relation("BookingCustomer")
+  staffBookings    Booking[]          @relation("BookingStaff")
+  designs          Design[]
+  designComments   DesignComment[]
+  quotes           Quote[]
+  projects         Project[]
+  managedProjects  Project[]          @relation("ProjectManager")
+  progressUpdates  ProgressUpdate[]
+  payments         Payment[]
+  verifiedPayments Payment[]          @relation("PaymentVerifier")
+  reviews          Review[]
+  availability     StaffAvailability[]
+  timeOff          TimeOff[]
+  leadNotes        LeadNote[]
+  auditLogs        AuditLog[]
+}
+
+model OtpCode {
+  id         String    @id @default(cuid())
+  identifier String
+  codeHash   String
+  purpose    String
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([identifier, purpose])
+}
+
+model Lead {
+  id            String     @id @default(cuid())
+  ref           String     @unique
+  name          String
+  phone         String
+  email         String?
+  area          String
+  propertyType  String?
+  service       String?
+  packageSlug   String?
+  budgetBand    String?
+  preferredDate DateTime?
+  timeSlot      String?
+  visitType     String     @default("HOME")
+  notes         String?
+  source        String     @default("WEBSITE")
+  utmSource     String?
+  utmMedium     String?
+  utmCampaign   String?
+  status        LeadStatus @default(NEW)
+  lostReason    String?
+  estimate      Json?
+  designId      String?
+  ownerId       String?
+  userId        String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  design   Design?       @relation(fields: [designId], references: [id])
+  owner    User?         @relation("LeadOwner", fields: [ownerId], references: [id])
+  user     User?         @relation("LeadCustomer", fields: [userId], references: [id])
+  bookings Booking[]
+  quotes   Quote[]
+  notesLog LeadNote[]
+
+  @@index([phone])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model LeadNote {
+  id        String   @id @default(cuid())
+  leadId    String
+  authorId  String?
+  body      String
+  createdAt DateTime @default(now())
+
+  lead   Lead  @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  author User? @relation(fields: [authorId], references: [id])
+}
+
+model Booking {
+  id        String        @id @default(cuid())
+  ref       String        @unique
+  leadId    String
+  userId    String?
+  staffId   String?
+  area      String
+  date      DateTime
+  slot      String
+  visitType String        @default("HOME")
+  status    BookingStatus @default(CONFIRMED)
+  notes     String?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  lead  Lead  @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  user  User? @relation("BookingCustomer", fields: [userId], references: [id])
+  staff User? @relation("BookingStaff", fields: [staffId], references: [id])
+
+  @@unique([staffId, date, slot])
+  @@index([date])
+}
+
+model Design {
+  id            String   @id @default(cuid())
+  token         String   @unique
+  userId        String?
+  name          String
+  roomType      String
+  config        Json
+  priceSnapshot Json?
+  status        String   @default("DRAFT")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user     User?           @relation(fields: [userId], references: [id])
+  versions DesignVersion[]
+  renders  Render[]
+  comments DesignComment[]
+  quotes   Quote[]
+  leads    Lead[]
+
+  @@index([userId])
+}
+
+model DesignVersion {
+  id        String   @id @default(cuid())
+  designId  String
+  version   Int
+  config    Json
+  note      String?
+  createdAt DateTime @default(now())
+
+  design Design @relation(fields: [designId], references: [id], onDelete: Cascade)
+
+  @@unique([designId, version])
+}
+
+model DesignComment {
+  id        String   @id @default(cuid())
+  designId  String
+  authorId  String
+  body      String
+  createdAt DateTime @default(now())
+
+  design Design @relation(fields: [designId], references: [id], onDelete: Cascade)
+  author User   @relation(fields: [authorId], references: [id])
+}
+
+model Render {
+  id        String   @id @default(cuid())
+  designId  String
+  url       String
+  width     Int
+  height    Int
+  kind      String   @default("HD")
+  createdAt DateTime @default(now())
+
+  design Design @relation(fields: [designId], references: [id], onDelete: Cascade)
+}
+
+model Quote {
+  id             String      @id @default(cuid())
+  number         String      @unique
+  leadId         String?
+  userId         String?
+  designId       String?
+  status         QuoteStatus @default(DRAFT)
+  settingsVersion Int
+  executionCost  Int
+  designFee      Int
+  pmFee          Int
+  addOns         Int         @default(0)
+  total          Int
+  lines          Json
+  breakdown      Json?
+  validUntil     DateTime
+  handoverDate   DateTime?
+  acceptedAt     DateTime?
+  acceptedName   String?
+  notes          String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  lead         Lead?          @relation(fields: [leadId], references: [id])
+  user         User?          @relation(fields: [userId], references: [id])
+  design       Design?        @relation(fields: [designId], references: [id])
+  project      Project?
+  payments     Payment[]
+  changeOrders ChangeOrder[]
+
+  @@index([status])
+}
+
+model ChangeOrder {
+  id          String            @id @default(cuid())
+  quoteId     String
+  description String
+  amount      Int
+  status      ChangeOrderStatus @default(PENDING)
+  resolvedAt  DateTime?
+  createdAt   DateTime          @default(now())
+
+  quote Quote @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+}
+
+model Project {
+  id                 String        @id @default(cuid())
+  code               String        @unique
+  quoteId            String        @unique
+  userId             String
+  managerId          String?
+  name               String
+  area               String
+  status             ProjectStatus @default(PLANNING)
+  startDate          DateTime
+  guaranteedDate     DateTime
+  handoverDate       DateTime?
+  pmFeeBase          Int
+  delayDaysOurSide   Int           @default(0)
+  delayDaysCustomer  Int           @default(0)
+  deduction          Int           @default(0)
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  quote         Quote            @relation(fields: [quoteId], references: [id])
+  user          User             @relation(fields: [userId], references: [id])
+  manager       User?            @relation("ProjectManager", fields: [managerId], references: [id])
+  milestones    Milestone[]
+  updates       ProgressUpdate[]
+  purchases     Purchase[]
+  payments      Payment[]
+  review        Review?
+
+  @@index([status])
+}
+
+model Milestone {
+  id          String    @id @default(cuid())
+  projectId   String
+  title       String
+  dueDate     DateTime
+  completedAt DateTime?
+  sort        Int       @default(0)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model ProgressUpdate {
+  id        String   @id @default(cuid())
+  projectId String
+  authorId  String?
+  body      String
+  photoUrl  String?
+  createdAt DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  author  User?   @relation(fields: [authorId], references: [id])
+}
+
+model Supplier {
+  id             String   @id @default(cuid())
+  name           String
+  category       String
+  contact        String
+  area           String?
+  commissionRate Float    @default(0)
+  paymentTerms   String?
+  rating         Float?
+  createdAt      DateTime @default(now())
+
+  products  Product[]
+  purchases Purchase[]
+}
+
+model Product {
+  id         String  @id @default(cuid())
+  sku        String  @unique
+  name       String
+  category   String
+  unit       String
+  price      Int
+  leadTime   String?
+  imageUrl   String?
+  supplierId String?
+  active     Boolean @default(true)
+
+  supplier  Supplier?  @relation(fields: [supplierId], references: [id])
+  purchases Purchase[]
+}
+
+model Purchase {
+  id               String         @id @default(cuid())
+  projectId        String
+  supplierId       String
+  productId        String?
+  description      String
+  qty              Float
+  unitPrice        Int
+  invoiceUrl       String?
+  invoicePrice     Int?
+  commissionRate   Float
+  commissionAmount Int
+  status           PurchaseStatus @default(ORDERED)
+  createdAt        DateTime       @default(now())
+
+  project  Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  supplier Supplier @relation(fields: [supplierId], references: [id])
+  product  Product? @relation(fields: [productId], references: [id])
+}
+
+model Trade {
+  id           String   @id @default(cuid())
+  name         String
+  skill        String
+  dayRate      Int
+  phone        String
+  rating       Float?
+  availability String?
+  createdAt    DateTime @default(now())
+}
+
+model Payment {
+  id           String        @id @default(cuid())
+  number       String        @unique
+  projectId    String?
+  quoteId      String?
+  userId       String?
+  amount       Int
+  method       String
+  status       PaymentStatus @default(PENDING)
+  reference    String?
+  receiptUrl   String?
+  verifiedById String?
+  paidAt       DateTime?
+  note         String?
+  createdAt    DateTime      @default(now())
+
+  project    Project? @relation(fields: [projectId], references: [id])
+  quote      Quote?   @relation(fields: [quoteId], references: [id])
+  user       User?    @relation(fields: [userId], references: [id])
+  verifiedBy User?    @relation("PaymentVerifier", fields: [verifiedById], references: [id])
+}
+
+model Review {
+  id        String       @id @default(cuid())
+  projectId String       @unique
+  userId    String
+  rating    Int
+  body      String
+  status    ReviewStatus @default(PENDING)
+  reply     String?
+  createdAt DateTime     @default(now())
+
+  project Project @relation(fields: [projectId], references: [id])
+  user    User    @relation(fields: [userId], references: [id])
+}
+
+model ContentPage {
+  id        String        @id @default(cuid())
+  slug      String        @unique
+  titleEn   String
+  titleUr   String
+  bodyEn    String
+  bodyUr    String
+  status    ContentStatus @default(PUBLISHED)
+  updatedAt DateTime      @updatedAt
+}
+
+model ShowcaseProject {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  titleEn       String
+  titleUr       String
+  category      String
+  area          String
+  budgetBand    String
+  style         String
+  daysPromised  Int
+  daysDelivered Int
+  descriptionEn String
+  descriptionUr String
+  images        Json
+  beforeAfter   Json
+  materials     Json
+  featured      Boolean  @default(false)
+  published     Boolean  @default(true)
+  createdAt     DateTime @default(now())
+
+  @@index([category])
+  @@index([area])
+}
+
+model BlogPost {
+  id          String        @id @default(cuid())
+  slug        String        @unique
+  titleEn     String
+  titleUr     String
+  excerptEn   String
+  excerptUr   String
+  bodyEn      String
+  bodyUr      String
+  category    String
+  coverUrl    String?
+  status      ContentStatus @default(PUBLISHED)
+  publishedAt DateTime?
+  createdAt   DateTime      @default(now())
+
+  @@index([category])
+}
+
+model Faq {
+  id         String  @id @default(cuid())
+  questionEn String
+  questionUr String
+  answerEn   String
+  answerUr   String
+  group      String
+  sort       Int     @default(0)
+  published  Boolean @default(true)
+}
+
+model ServiceArea {
+  id            String  @id @default(cuid())
+  slug          String  @unique
+  nameEn        String
+  nameUr        String
+  descriptionEn String
+  descriptionUr String
+  featured      Boolean @default(false)
+  sort          Int     @default(0)
+}
+
+model Style {
+  id            String  @id @default(cuid())
+  slug          String  @unique
+  nameEn        String
+  nameUr        String
+  descriptionEn String
+  descriptionUr String
+  palette       Json
+  coverUrl      String?
+  sort          Int     @default(0)
+}
+
+model Service {
+  id             String @id @default(cuid())
+  slug           String @unique
+  titleEn        String
+  titleUr        String
+  summaryEn      String
+  summaryUr      String
+  bodyEn         String
+  bodyUr         String
+  deliverablesEn Json
+  deliverablesUr Json
+  feeBasisEn     String
+  feeBasisUr     String
+  timelineEn     String
+  timelineUr     String
+  icon           String
+  sort           Int    @default(0)
+}
+
+model Package {
+  id            String  @id @default(cuid())
+  slug          String  @unique
+  nameEn        String
+  nameUr        String
+  descriptionEn String
+  descriptionUr String
+  ratePerSqft   Int
+  baseDays      Int
+  inclusionsEn  Json
+  inclusionsUr  Json
+  featuresEn    Json
+  featuresUr    Json
+  popular       Boolean @default(false)
+  sort          Int     @default(0)
+}
+
+model PricingSettings {
+  id              String   @id @default(cuid())
+  version         Int      @unique
+  rates           Json
+  designFeePerRoom Int
+  designFeePerSqft Int
+  pmTiers         Json
+  pmMode          String   @default("MARGINAL")
+  addOns          Json
+  guaranteePerDay Int      @default(2000)
+  active          Boolean  @default(false)
+  note            String?
+  createdAt       DateTime @default(now())
+
+  @@index([active])
+}
+
+model AppSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  actorName String?
+  action    String
+  entity    String
+  entityId  String?
+  meta      Json?
+  createdAt DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id])
+
+  @@index([createdAt])
+}
+
+model Job {
+  id        String    @id @default(cuid())
+  type      String
+  payload   Json
+  status    JobStatus @default(QUEUED)
+  attempts  Int       @default(0)
+  runAt     DateTime  @default(now())
+  lastError String?
+  createdAt DateTime  @default(now())
+
+  @@index([status, runAt])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  channel   String
+  recipient String
+  subject   String?
+  body      String
+  status    JobStatus @default(QUEUED)
+  provider  String    @default("log")
+  error     String?
+  sentAt    DateTime?
+  createdAt DateTime  @default(now())
+}
+
+model PartnerApplication {
+  id        String        @id @default(cuid())
+  type      String
+  name      String
+  phone     String
+  email     String?
+  category  String
+  area      String?
+  message   String?
+  status    PartnerStatus @default(NEW)
+  createdAt DateTime      @default(now())
+}
+
+model StaffAvailability {
+  id          String  @id @default(cuid())
+  staffId     String
+  weekday     Int
+  startMinute Int
+  endMinute   Int
+  slotMinutes Int     @default(60)
+  active      Boolean @default(true)
+
+  staff User @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@unique([staffId, weekday])
+}
+
+model TimeOff {
+  id      String   @id @default(cuid())
+  staffId String
+  date    DateTime
+  reason  String?
+
+  staff User @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@unique([staffId, date])
+}
