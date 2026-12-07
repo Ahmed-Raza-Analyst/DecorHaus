@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" role="img" aria-label="Illustration of the room before work started">
+
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cfd3da" />
+      <stop offset="1" stop-color="#cfd3da" stop-opacity="0.82" />
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9aa0aa" />
+      <stop offset="1" stop-color="#9aa0aa" stop-opacity="0.72" />
+    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cfe8ef" />
+      <stop offset="1" stop-color="#ffffff" />
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff8e8" stop-opacity="0.95" />
+      <stop offset="1" stop-color="#fff8e8" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="kashi" width="36" height="36" patternUnits="userSpaceOnUse">
+      <rect width="36" height="36" fill="#7c828c" opacity="0.14" />
+      <path d="M18 3 22 14 33 18 22 22 18 33 14 22 3 18 14 14Z" fill="#7c828c" opacity="0.55" />
+      <circle cx="18" cy="18" r="3" fill="#ffffff" opacity="0.75" />
+    </pattern>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#0b1630" flood-opacity="0.16" />
+    </filter>
+  </defs>
+<rect width="800" height="560" fill="url(#wall)" />
+<rect y="392" width="800" height="168" fill="url(#floor)" />
+<path d="M0 392 H800" stroke="#ffffff" stroke-width="3" opacity="0.35" />
+<rect x="70" y="100" width="170" height="170" rx="4" fill="#8d949e" opacity="0.55" />
+<path d="M70 185 H240 M155 100 V270" stroke="#e8eaee" stroke-width="5" opacity="0.55" />
+<path d="M520 120 q18 34 0 68 q-16 26 4 48" stroke="#7c828c" stroke-width="3" fill="none" opacity="0.6" />
+<path d="M560 150 l26 22 -8 30 -30 4 -14 -26Z" fill="#a9aeb7" opacity="0.55" />
+<rect x="250" y="330" width="240" height="74" rx="10" fill="#b3b8c0" />
+<rect x="262" y="292" width="216" height="50" rx="8" fill="#c3c7ce" />
+<rect x="610" y="330" width="86" height="86" rx="4" fill="#a9aeb7" opacity="0.8" />
+<rect x="620" y="300" width="66" height="32" rx="4" fill="#b9bdc5" />
+<path d="M400 0 V96" stroke="#7c828c" stroke-width="3" />
+<circle cx="400" cy="110" r="16" fill="#fff3d6" opacity="0.9" />
+<circle cx="400" cy="110" r="46" fill="url(#glow)" opacity="0.6" />
+</svg>
