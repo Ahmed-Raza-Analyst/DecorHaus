@@ -79,5 +79,6 @@ English and Urdu routes return 200 for home, services, design, pricing, packages
 - Production uses `prisma/schema.postgres.prisma` and a PostgreSQL `DATABASE_URL`.
 - Provider secrets are environment variables, not database fields. See `.env.example`.
 - With no WhatsApp or email keys, notifications are stored with the `log` provider so the flow stays testable.
+- The designer's **Real home** tab shows bundled photo-real concept references for the lounge, bedroom and kitchen, with a full-size lightbox. These are static AI-generated demo assets in `public/illustrations/`, not live provider calls, and the UI labels them as concepts.
 - AI photo-real renders are optional and off by default. The designer always produces a local SVG/PNG render. The owner can select an AI provider and enable the flag; a live provider call needs the matching key and endpoint before launch.
 - Online card acquiring is not bundled. Payments are recorded manually and verified by staff; the online-payments flag is available for an owner-supplied gateway.

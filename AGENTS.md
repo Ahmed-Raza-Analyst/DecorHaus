@@ -23,3 +23,4 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Checks: `npm run typecheck`, `npm test`, `npm run build`. Lint currently has warnings but no errors.
 - Admin login: owner@decorhaus.pk / DecorHaus#2026. Demo customer OTP phone: 03001234567.
 - Notifications use `src/lib/notifications.ts`; provider keys are env vars, public IDs are in Admin → Settings.
+- The designer's Real home tab uses static AI-generated concept images in `public/illustrations/photo-*.jpg`; keep the concept label and do not present them as project photos.
