@@ -87,8 +87,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               {t("kicker")}
             </p>
             <h1 className="display-xl mt-4 text-ink">{t("title")}</h1>
-            <p className="mt-4 font-urdu text-xl text-cobalt md:text-2xl" lang="ur" dir="rtl">
-              {tc("urduTagline")}
+            <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.18em] text-cobalt">
+              Measured · Drawn · Priced honestly
             </p>
             <p className="lede mt-4">{t("sub")}</p>
 
@@ -122,7 +122,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <div className="kashi-band" aria-hidden="true" />
               <img
                 src="/illustrations/hero-room.svg"
-                alt={locale === "ur" ? "دیسی لاؤنج کے تھری ڈی تصور کی مثال" : "Illustration of a contemporary desi lounge concept"}
+                alt={locale === "ur" ? "دیسی لاؤنج کے تھری ڈی تصور کی مثال" : "Illustration of a contemporary Pakistani lounge concept"}
                 width={1000}
                 height={760}
                 className="w-full object-cover"

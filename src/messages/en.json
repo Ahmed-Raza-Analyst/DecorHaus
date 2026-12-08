@@ -16,16 +16,16 @@
     "close": "Close",
     "language": "Language",
     "english": "English",
-    "urdu": "اردو",
+    "urdu": "Urdu",
     "admin": "Staff login",
     "portal": "My portal"
   },
   "common": {
     "brand": "DécorHaus",
     "tagline": "Interior design for Karachi homes, priced for middle-class budgets",
-    "urduTagline": "ہر گھر کی سجاوٹ، آپ کے بجٹ میں",
-    "meaningDecor": "Décor means sajawat (decoration)",
-    "meaningHaus": "Haus means ghar (home)",
+    "urduTagline": "Interior design for every home, within your budget",
+    "meaningDecor": "Décor means decoration",
+    "meaningHaus": "Haus means home",
     "learnMore": "Learn more",
     "bookVisit": "Book a free visit",
     "whatsapp": "WhatsApp us",
@@ -613,7 +613,7 @@
     "save": "Save"
   },
   "footer": {
-    "brandLine": "Décor means sajawat. Haus means ghar. We design and build both, for Karachi budgets.",
+    "brandLine": "Décor means decoration. Haus means home. We design and build both, for Karachi budgets.",
     "explore": "Explore",
     "company": "Company",
     "legal": "Legal",

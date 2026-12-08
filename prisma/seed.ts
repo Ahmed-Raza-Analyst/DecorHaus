@@ -68,8 +68,8 @@ async function main() {
     social: { instagram: "https://instagram.com/decorhaus.pk", facebook: "https://facebook.com/decorhaus.pk" },
     flags: { aiRender: false, onlinePayments: true },
     notifications: {
-      bookingConfirmation: "Assalam-o-Alaikum {name}, your DécorHaus site visit is confirmed for {date} at {slot}. Reference {ref}.",
-      quoteSent: "Assalam-o-Alaikum {name}, your DécorHaus quote {number} is ready in your portal.",
+      bookingConfirmation: "Hello {name}, your DécorHaus site visit is confirmed for {date} at {slot}. Reference {ref}.",
+      quoteSent: "Hello {name}, your DécorHaus quote {number} is ready in your portal.",
       paymentReceived: "Thank you {name}. We have verified your payment of {amount}. Receipt {number}.",
     },
   };

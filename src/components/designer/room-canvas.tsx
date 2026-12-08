@@ -20,6 +20,7 @@ type Props = {
   selectedId: string | null;
   view: SceneViewMode;
   onSelect: (id: string | null) => void;
+  onReady?: () => void;
   onMove: (id: string, x: number, z: number) => void;
   clampPoint: (id: string, x: number, z: number) => { x: number; z: number };
   isValid: (id: string, x: number, z: number) => boolean;
@@ -1104,6 +1105,7 @@ export function RoomCanvas(props: Props) {
       camera={{ position: [20, 14, 18], fov: 56, near: 0.1, far: 250 }}
       gl={{ antialias: true, preserveDrawingBuffer: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.08 }}
       onPointerMissed={() => props.onSelect(null)}
+      onCreated={() => props.onReady?.()}
     >
       <color attach="background" args={[config.style.mood === "evening" ? "#0B1630" : "#F3F6FC"]} />
       <Room {...props} />

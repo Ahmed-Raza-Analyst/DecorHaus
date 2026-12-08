@@ -67,9 +67,11 @@ export async function SiteHeader({ locale }: { locale: string }) {
               {t("portal")}
             </Link>
           </div>
-          <Link href="/contact" className="btn btn-cta btn-sm hidden sm:inline-flex">
-            {t("book")}
-          </Link>
+          <div className="hidden sm:block">
+            <Link href="/contact" className="btn btn-cta btn-sm">
+              {t("book")}
+            </Link>
+          </div>
           <MobileMenu
             items={items}
             bookLabel={t("book")}

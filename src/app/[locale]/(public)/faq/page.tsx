@@ -94,7 +94,7 @@ export default async function FaqPage({
               {locale === "ur" ? "واٹس ایپ پر پوچھیں، ہم کام کے دنوں میں جواب دیتے ہیں۔" : "Ask on WhatsApp. We answer on working days."}
             </p>
             <a
-              href={whatsappLink(settings.contact.whatsapp, "Assalam-o-Alaikum DécorHaus, I have a question about interior design.")}
+              href={whatsappLink(settings.contact.whatsapp, "Hello DécorHaus, I have a question about interior design.")}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-cta mt-4 w-full"

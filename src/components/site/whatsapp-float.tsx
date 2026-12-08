@@ -5,7 +5,7 @@ export async function WhatsAppFloat({ label }: { label: string }) {
   const settings = await getSiteSettings();
   const href = whatsappLink(
     settings.contact.whatsapp,
-    "Assalam-o-Alaikum DécorHaus, I would like to ask about interior design for my space in Karachi.",
+    "Hello DécorHaus, I would like to ask about interior design for my space in Karachi.",
   );
 
   return (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Component, useEffect, useMemo, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
@@ -32,6 +32,7 @@ import {
   Camera,
   Check,
   Download,
+  LayoutGrid,
   Loader2,
   Maximize2,
   Minus,
@@ -41,6 +42,7 @@ import {
   Save,
   Share2,
   Sofa,
+  Sparkles,
   Trash2,
   Upload,
   X,
@@ -55,6 +57,33 @@ type PackageOption = { id: PackageId; name: string; rate: number };
 type StyleOption = { slug: string; nameEn: string; nameUr: string; palette: string[] };
 
 const STEPS = ["stepRoom", "stepSize", "stepOpenings", "stepFurniture", "stepStyle", "stepFinish"] as const;
+
+const ROOM_POSTERS: Partial<Record<RoomType, string>> = {
+  lounge: "/illustrations/photo-lounge.jpg",
+  bedroom: "/illustrations/photo-bedroom.jpg",
+  kitchen: "/illustrations/photo-kitchen.jpg",
+};
+
+function roomPoster(type: RoomType) {
+  return ROOM_POSTERS[type] ?? "/illustrations/hero-room.svg";
+}
+
+class CanvasErrorBoundary extends Component<{ fallback: ReactNode; children: ReactNode; onError?: () => void }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch(error: unknown) {
+    console.error("3D canvas failed", error);
+    this.props.onError?.();
+  }
+
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
 
 function PhotoPreview({
   title,
@@ -178,6 +207,8 @@ export function DesignerStudio({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [view, setView] = useState<ViewMode>("3d");
   const [webgl, setWebgl] = useState<boolean | null>(null);
+  const [sceneReady, setSceneReady] = useState(false);
+  const [canvasFailed, setCanvasFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [rendering, setRendering] = useState(false);
   const [token, setToken] = useState<string | null>(null);
@@ -392,31 +423,64 @@ export function DesignerStudio({
   const area = roomArea(config);
 
   return (
-    <div className="container-page py-6">
-      <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-        <div>
-          <p className="eyebrow">{tc("brand")}</p>
-          <h1 className="display-lg mt-2">{t("title")}</h1>
-          <p className="lede mt-2">{t("subtitle")}</p>
+    <div className="pb-10">
+      <section className="relative overflow-hidden border-b border-line bg-[radial-gradient(circle_at_top_left,rgba(39,169,184,0.12),transparent_38%),radial-gradient(circle_at_top_right,rgba(31,79,168,0.12),transparent_42%)]">
+        <div className="container-page py-8 md:py-10">
+          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-cobalt/15 bg-cobalt/5 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-cobalt">
+                <Sparkles className="size-3.5" aria-hidden="true" />
+                Live 3D studio
+              </span>
+              <h1 className="display-lg mt-4">{t("title")}</h1>
+              <p className="lede mt-3">{t("subtitle")}</p>
+              <div className="mt-5 flex flex-wrap gap-2 text-[11px] font-semibold text-muted">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-bg/80 px-3 py-1.5">
+                  <Check className="size-3.5 text-turquoise" aria-hidden="true" />
+                  Live pricing
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-bg/80 px-3 py-1.5">
+                  <Check className="size-3.5 text-turquoise" aria-hidden="true" />
+                  Save and share
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-bg/80 px-3 py-1.5">
+                  <Check className="size-3.5 text-turquoise" aria-hidden="true" />
+                  Real home references
+                </span>
+              </div>
+            </div>
+            <div className="inline-flex w-full flex-wrap gap-1 rounded-2xl border border-line bg-bg/90 p-1.5 shadow-[var(--shadow-soft)] backdrop-blur sm:w-auto">
+              {[
+                { id: "3d" as const, label: t("view3d"), icon: Box },
+                { id: "top" as const, label: t("viewTop"), icon: LayoutGrid },
+                { id: "walk" as const, label: t("walkMode"), icon: Move },
+                { id: "photo" as const, label: t("viewPhoto"), icon: Camera },
+              ].map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setView(item.id)}
+                  className={cn(
+                    "inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold transition sm:flex-none",
+                    view === item.id ? "bg-cobalt text-white shadow-lg shadow-cobalt/20" : "text-muted hover:bg-card hover:text-ink",
+                  )}
+                >
+                  <item.icon className="size-3.5" aria-hidden="true" />
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => setView("3d")} className={cn("btn btn-sm", view === "3d" ? "btn-primary" : "btn-ghost")}>
-            {t("view3d")}
-          </button>
-          <button type="button" onClick={() => setView("top")} className={cn("btn btn-sm", view === "top" ? "btn-primary" : "btn-ghost")}>
-            {t("viewTop")}
-          </button>
-          <button type="button" onClick={() => setView("walk")} className={cn("btn btn-sm", view === "walk" ? "btn-primary" : "btn-ghost")}>
-            {t("walkMode")}
-          </button>
-          <button type="button" onClick={() => setView("photo")} className={cn("btn btn-sm", view === "photo" ? "btn-primary" : "btn-ghost")}>
-            {t("viewPhoto")}
-          </button>
-        </div>
-      </div>
+      </section>
 
-      <div className="mt-5 grid gap-4 lg:grid-cols-[310px_minmax(0,1fr)_300px]">
-        <aside className="order-3 rounded-2xl border border-line bg-bg p-4 lg:order-1 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:sticky lg:top-24">
+      <div className="container-page pt-6">
+        <div className="grid gap-4 lg:grid-cols-[310px_minmax(0,1fr)_300px]">
+        <aside className="order-3 rounded-[22px] border border-line bg-bg/95 p-4 shadow-[var(--shadow-soft)] lg:order-1 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:sticky lg:top-24">
+          <div className="mb-3 flex items-center justify-between">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted">Design steps</p>
+            <span className="rounded-full bg-cobalt/10 px-2 py-0.5 text-[10px] font-bold text-cobalt">{step + 1} / {STEPS.length}</span>
+          </div>
           <div className="grid grid-cols-3 gap-1.5">
             {STEPS.map((label, index) => (
               <button
@@ -424,14 +488,31 @@ export function DesignerStudio({
                 type="button"
                 onClick={() => setStep(index)}
                 className={cn(
-                  "min-h-[42px] rounded-lg border px-2 py-1.5 text-[11px] font-semibold leading-tight",
-                  step === index ? "border-cobalt bg-cobalt text-white" : "border-line bg-card text-muted hover:border-cobalt",
+                  "flex min-h-[54px] flex-col items-start justify-between gap-1 rounded-xl border px-2.5 py-2 text-[11px] font-semibold leading-tight transition",
+                  step === index
+                    ? "border-cobalt bg-cobalt text-white shadow-md shadow-cobalt/20"
+                    : step > index
+                      ? "border-turquoise/30 bg-turquoise/5 text-ink"
+                      : "border-line bg-card text-muted hover:border-cobalt hover:text-ink",
                 )}
               >
-                <span className="block text-[10px] opacity-70">{index + 1}</span>
-                {t(label)}
+                <span
+                  className={cn(
+                    "flex size-5 items-center justify-center rounded-full text-[10px]",
+                    step === index ? "bg-white/20 text-white" : step > index ? "bg-turquoise/15 text-turquoise" : "bg-bg text-muted",
+                  )}
+                >
+                  {step > index ? <Check className="size-3" aria-hidden="true" /> : index + 1}
+                </span>
+                <span>{t(label)}</span>
               </button>
             ))}
+          </div>
+          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-line">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-cobalt to-turquoise transition-all duration-500"
+              style={{ width: `${((step + 1) / STEPS.length) * 100}%` }}
+            />
           </div>
 
           <div className="mt-4">
@@ -778,7 +859,17 @@ export function DesignerStudio({
         </aside>
 
         <div className="order-1 lg:order-2">
-          <div className="relative h-[380px] overflow-hidden rounded-2xl border border-line bg-card sm:h-[460px] lg:h-[620px]">
+          <div className="relative h-[420px] overflow-hidden rounded-[26px] border border-line bg-cobalt-deep shadow-[0_30px_80px_-40px_rgba(21,47,104,0.7)] sm:h-[500px] lg:h-[640px]">
+            <Image
+              src={roomPoster(config.room.type)}
+              alt=""
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 720px"
+              className="object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#08122b]/80 via-[#08122b]/10 to-[#08122b]/25" />
+
             {view === "photo" ? (
               <PhotoPreview
                 title={t("photoTitle")}
@@ -802,58 +893,101 @@ export function DesignerStudio({
                 }
               />
             ) : webgl === false ? (
-              <div className="grid h-full place-items-center p-6 text-center">
-                <div>
-                  <img src="/illustrations/style-modern-minimal.svg" alt="" width={800} height={560} className="mx-auto max-h-64 rounded-xl object-cover opacity-70" />
-                  <p className="mx-auto mt-3 max-w-sm text-sm text-muted">{t("webglUnavailable")}</p>
+              <div className="absolute inset-0 grid place-items-center bg-bg/80 p-6 text-center backdrop-blur-sm">
+                <div className="max-w-sm rounded-2xl bg-bg/95 p-5 shadow-xl">
+                  <Box className="mx-auto size-8 text-cobalt" aria-hidden="true" />
+                  <p className="mt-3 text-sm font-semibold text-ink">3D view is not available on this device</p>
+                  <p className="mt-1 text-xs text-muted">{t("webglUnavailable")}</p>
                 </div>
               </div>
-            ) : webgl === null ? (
-              <div className="grid h-full place-items-center text-sm text-muted">{t("loading3d")}</div>
+            ) : webgl === true ? (
+              <>
+                <div
+                  className={cn(
+                    "absolute inset-0 transition-opacity duration-700",
+                    sceneReady || canvasFailed ? "opacity-100" : "opacity-0",
+                  )}
+                >
+                  <CanvasErrorBoundary
+                    onError={() => setCanvasFailed(true)}
+                    fallback={
+                      <div className="grid h-full place-items-center bg-cobalt-deep/70 p-6 text-center backdrop-blur-sm">
+                        <div className="max-w-sm rounded-2xl bg-bg/95 p-5 shadow-xl">
+                          <Box className="mx-auto size-8 text-cobalt" aria-hidden="true" />
+                          <p className="mt-3 text-sm font-semibold text-ink">The 3D view could not start</p>
+                          <p className="mt-1 text-xs text-muted">
+                            You can still use the live price, bill of quantities and quote below.
+                          </p>
+                        </div>
+                      </div>
+                    }
+                  >
+                    <RoomCanvas
+                      config={config}
+                      selectedId={selectedId}
+                      view={view}
+                      onSelect={setSelectedId}
+                      onReady={() => setSceneReady(true)}
+                      onMove={(id, x, z) => updatePlacement(id, { x, z })}
+                      clampPoint={(id, x, z) => {
+                        const item = config.furniture.find((row) => row.id === id);
+                        const def = item ? CATALOGUE_BY_ID[item.catalogueId] : null;
+                        if (!item || !def) return { x, z };
+                        return clampPlacement(config, def, x, z, item.rotation, item.scale);
+                      }}
+                      isValid={(id, x, z) => {
+                        const item = config.furniture.find((row) => row.id === id);
+                        return item ? canPlace(config, item, x, z) : false;
+                      }}
+                    />
+                  </CanvasErrorBoundary>
+                </div>
+                {!sceneReady && !canvasFailed ? (
+                  <div className="pointer-events-none absolute inset-0 grid place-items-center bg-cobalt-deep/25 backdrop-blur-[2px]">
+                    <div className="rounded-2xl border border-white/20 bg-white/95 px-5 py-4 text-center shadow-2xl">
+                      <Loader2 className="mx-auto size-5 animate-spin text-cobalt" aria-hidden="true" />
+                      <p className="mt-2 text-sm font-semibold text-ink">{t("loading3d")}</p>
+                      <p className="mt-1 text-[11px] text-muted">Building your room in 3D</p>
+                    </div>
+                  </div>
+                ) : null}
+              </>
             ) : (
-              <RoomCanvas
-                config={config}
-                selectedId={selectedId}
-                view={view}
-                onSelect={setSelectedId}
-                onMove={(id, x, z) => updatePlacement(id, { x, z })}
-                clampPoint={(id, x, z) => {
-                  const item = config.furniture.find((row) => row.id === id);
-                  const def = item ? CATALOGUE_BY_ID[item.catalogueId] : null;
-                  if (!item || !def) return { x, z };
-                  return clampPlacement(config, def, x, z, item.rotation, item.scale);
-                }}
-                isValid={(id, x, z) => {
-                  const item = config.furniture.find((row) => row.id === id);
-                  return item ? canPlace(config, item, x, z) : false;
-                }}
-              />
+              <div className="absolute inset-0 grid place-items-center bg-cobalt-deep/20 backdrop-blur-[2px]">
+                <div className="rounded-2xl border border-white/20 bg-white/95 px-5 py-4 text-center shadow-2xl">
+                  <Loader2 className="mx-auto size-5 animate-spin text-cobalt" aria-hidden="true" />
+                  <p className="mt-2 text-sm font-semibold text-ink">{t("loading3d")}</p>
+                  <p className="mt-1 text-[11px] text-muted">Checking your device</p>
+                </div>
+              </div>
             )}
 
-            <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
-              <span className="rounded-full bg-bg/85 px-2.5 py-1 text-[10px] font-semibold text-muted backdrop-blur">
-                {view === "top" ? t("viewTop") : view === "walk" ? t("walkMode") : view === "photo" ? t("viewPhoto") : t("view3d")}
-              </span>
-              <span className="rounded-full bg-bg/85 px-2.5 py-1 text-[10px] font-semibold text-muted backdrop-blur">
-                {t("renderNote")}
-              </span>
-            </div>
+            {view !== "photo" ? (
+              <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
+                <span className="rounded-full bg-black/35 px-3 py-1.5 text-[10px] font-semibold text-white ring-1 ring-white/20 backdrop-blur-md">
+                  {view === "top" ? t("viewTop") : view === "walk" ? t("walkMode") : t("view3d")}
+                </span>
+                <span className="rounded-full bg-black/35 px-3 py-1.5 text-[10px] font-semibold text-white/85 ring-1 ring-white/20 backdrop-blur-md">
+                  {t("renderNote")}
+                </span>
+              </div>
+            ) : null}
 
             {selected && selectedDef ? (
-              <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-center gap-1.5 bg-gradient-to-t from-black/45 to-transparent p-3">
-                <span className="me-1 rounded-full bg-bg/95 px-2.5 py-1 text-[11px] font-semibold text-ink">
+              <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-center gap-1.5 bg-gradient-to-t from-black/55 to-transparent p-3">
+                <span className="me-1 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-ink">
                   {pick(locale, selectedDef.labelEn, selectedDef.labelUr)}
                 </span>
-                <button type="button" onClick={() => updatePlacement(selected.id, { rotation: (selected.rotation + 90) % 360 })} className="btn btn-sm bg-bg/95 text-ink" title={t("rotate")}>
+                <button type="button" onClick={() => updatePlacement(selected.id, { rotation: (selected.rotation + 90) % 360 })} className="btn btn-sm bg-white/95 text-ink" title={t("rotate")}>
                   <RotateCw className="size-4" aria-hidden="true" />
                 </button>
-                <button type="button" onClick={() => updatePlacement(selected.id, { scale: Math.min(1.4, selected.scale + 0.1) })} className="btn btn-sm bg-bg/95 text-ink" title={t("resize")}>
+                <button type="button" onClick={() => updatePlacement(selected.id, { scale: Math.min(1.4, selected.scale + 0.1) })} className="btn btn-sm bg-white/95 text-ink" title={t("resize")}>
                   <Plus className="size-4" aria-hidden="true" />
                 </button>
-                <button type="button" onClick={() => updatePlacement(selected.id, { scale: Math.max(0.6, selected.scale - 0.1) })} className="btn btn-sm bg-bg/95 text-ink" title={t("resize")}>
+                <button type="button" onClick={() => updatePlacement(selected.id, { scale: Math.max(0.6, selected.scale - 0.1) })} className="btn btn-sm bg-white/95 text-ink" title={t("resize")}>
                   <Minus className="size-4" aria-hidden="true" />
                 </button>
-                <button type="button" onClick={() => updatePlacement(selected.id, { x: selected.x + 0.5 })} className="btn btn-sm bg-bg/95 text-ink" title={t("move")}>
+                <button type="button" onClick={() => updatePlacement(selected.id, { x: selected.x + 0.5 })} className="btn btn-sm bg-white/95 text-ink" title={t("move")}>
                   <Move className="size-4" aria-hidden="true" />
                 </button>
                 <button type="button" onClick={() => removePlacement(selected.id)} className="btn btn-sm bg-pomegranate text-white" title={t("delete")}>
@@ -867,39 +1001,48 @@ export function DesignerStudio({
         </div>
 
         <aside className="order-2 space-y-3 lg:order-3 lg:sticky lg:top-24 lg:self-start">
-          <div className="card p-4">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-muted">{t("livePrice")}</p>
-            <p className="mt-1 font-display text-[2.3rem] leading-none text-ink tabular">{formatRs(quote.total)}</p>
-            <p className="mt-1 text-[11px] text-muted">{t("priceNote")}</p>
-
-            <dl className="mt-3 space-y-1.5 text-xs">
-              <div className="flex justify-between"><dt className="text-muted">{t("execution")}</dt><dd className="tabular">{formatRs(quote.executionCost)}</dd></div>
-              <div className="flex justify-between"><dt className="text-muted">{t("designFee")}</dt><dd className="tabular">{formatRs(quote.designFee)}</dd></div>
-              <div className="flex justify-between"><dt className="text-muted">{t("pmFee")}</dt><dd className="tabular">{formatRs(quote.pmFee)}</dd></div>
-              <div className="flex justify-between"><dt className="text-muted">{t("addOns")}</dt><dd className="tabular">{formatRs(quote.addOns)}</dd></div>
-            </dl>
-
-            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-line pt-3 text-xs">
-              <div>
-                <p className="text-muted">{t("guaranteedDays")}</p>
-                <p className="font-display text-lg">{quote.guaranteedDays || "—"}</p>
+          <div className="relative overflow-hidden rounded-[22px] bg-cobalt-deep p-5 text-white shadow-[0_24px_60px_-30px_rgba(21,47,104,0.8)]">
+            <div className="pointer-events-none absolute -right-12 -top-12 size-44 rounded-full bg-turquoise/20 blur-3xl" />
+            <div className="relative">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/55">{t("livePrice")}</p>
+                <span className="inline-flex items-center gap-1 rounded-full bg-turquoise/15 px-2 py-1 text-[10px] font-semibold text-turquoise">
+                  <Sparkles className="size-3" aria-hidden="true" />
+                  Live
+                </span>
               </div>
-              <div>
-                <p className="text-muted">{t("costPerSqft")}</p>
-                <p className="font-display text-lg">{formatRs(quote.costPerSqft)}</p>
-              </div>
-            </div>
+              <p className="mt-2 font-display text-[2.5rem] leading-none text-white tabular">{formatRs(quote.total)}</p>
+              <p className="mt-1 text-[11px] text-white/55">{t("priceNote")}</p>
 
-            <div className="mt-3 grid gap-2">
-              <button type="button" onClick={() => void saveDesign()} disabled={saving} className="btn btn-primary btn-sm">
-                {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
-                {t("saveDesign")}
-              </button>
-              <button type="button" onClick={() => void sendForQuote()} className="btn btn-cta btn-sm">{t("sendQuote")}</button>
+              <dl className="mt-4 space-y-2 text-xs">
+                <div className="flex justify-between"><dt className="text-white/55">{t("execution")}</dt><dd className="tabular text-white/90">{formatRs(quote.executionCost)}</dd></div>
+                <div className="flex justify-between"><dt className="text-white/55">{t("designFee")}</dt><dd className="tabular text-white/90">{formatRs(quote.designFee)}</dd></div>
+                <div className="flex justify-between"><dt className="text-white/55">{t("pmFee")}</dt><dd className="tabular text-white/90">{formatRs(quote.pmFee)}</dd></div>
+                <div className="flex justify-between"><dt className="text-white/55">{t("addOns")}</dt><dd className="tabular text-white/90">{formatRs(quote.addOns)}</dd></div>
+              </dl>
+
+              <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl border border-white/10 bg-white/5 p-3 text-xs">
+                <div>
+                  <p className="text-white/55">{t("guaranteedDays")}</p>
+                  <p className="font-display text-lg text-white">{quote.guaranteedDays || "—"}</p>
+                </div>
+                <div>
+                  <p className="text-white/55">{t("costPerSqft")}</p>
+                  <p className="font-display text-lg text-white">{formatRs(quote.costPerSqft)}</p>
+                </div>
+              </div>
+
+              <div className="mt-4 grid gap-2">
+                <button type="button" onClick={() => void saveDesign()} disabled={saving} className="btn btn-sm bg-white text-cobalt-deep hover:bg-white/90">
+                  {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
+                  {t("saveDesign")}
+                </button>
+                <button type="button" onClick={() => void sendForQuote()} className="btn btn-cta btn-sm">{t("sendQuote")}</button>
+              </div>
             </div>
           </div>
 
-          <div className="card p-4">
+          <div className="rounded-[22px] border border-line bg-card/70 p-4">
             <button type="button" onClick={() => setBomOpen((open) => !open)} className="flex w-full items-center justify-between text-sm font-semibold">
               <span className="inline-flex items-center gap-2"><Box className="size-4 text-cobalt" />{t("billOfQuantities")}</span>
               <span className="text-xs text-muted">{config.furniture.length}</span>
@@ -923,7 +1066,7 @@ export function DesignerStudio({
             ) : null}
           </div>
 
-          <div className="card p-4">
+          <div className="rounded-[22px] border border-pomegranate/15 bg-pomegranate/5 p-4">
             <p className="flex items-start gap-2 text-xs text-muted">
               <AlertTriangle className="mt-0.5 size-4 shrink-0 text-pomegranate" aria-hidden="true" />
               {t("noOverlap")}
@@ -931,6 +1074,7 @@ export function DesignerStudio({
             <p className="mt-2 text-[10px] text-muted">{t("bomNote")}</p>
           </div>
         </aside>
+        </div>
       </div>
     </div>
   );

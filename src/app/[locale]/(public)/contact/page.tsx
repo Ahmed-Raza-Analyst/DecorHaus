@@ -86,7 +86,7 @@ export default async function ContactPage({
               <h2 className="font-display text-xl">{t("whatsappTitle")}</h2>
               <p className="mt-1 text-sm text-muted">{locale === "ur" ? "تیز ترین جواب۔ کام کے دنوں میں۔" : "Fastest reply. On working days."}</p>
               <a
-                href={`https://wa.me/${settings.contact.whatsapp}?text=${encodeURIComponent("Assalam-o-Alaikum DécorHaus, I would like to book a free site visit.")}`}
+                href={`https://wa.me/${settings.contact.whatsapp}?text=${encodeURIComponent("Hello DécorHaus, I would like to book a free site visit.")}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-cta mt-3 w-full"
