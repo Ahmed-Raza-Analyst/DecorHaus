@@ -15,7 +15,11 @@
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts",
     "db:reset": "prisma db push --force-reset && tsx prisma/seed.ts",
-    "prisma:generate": "prisma generate"
+    "prisma:generate": "prisma generate",
+    "demo": "npm run db:push && npm run db:seed && next dev -p 12000",
+    "demo:fresh": "prisma db push --force-reset && tsx prisma/seed.ts && next dev -p 12000",
+    "db:prod:push": "prisma db push --schema prisma/schema.postgres.prisma",
+    "db:prod:generate": "prisma generate --schema prisma/schema.postgres.prisma"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
