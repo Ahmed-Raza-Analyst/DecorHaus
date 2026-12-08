@@ -541,7 +541,12 @@
     "designFee": "Design fee",
     "pmFee": "Project management",
     "addOns": "Add-ons",
-    "costPerSqft": "All-in cost per sq ft"
+    "costPerSqft": "All-in cost per sq ft",
+    "viewPhoto": "Real home",
+    "photoTitle": "Real home reference",
+    "photoNote": "Photo-real concept for this style. Final finishes and quantities are confirmed on site.",
+    "photoLoungeOnly": "Photo-real references are ready for the lounge, bedroom and kitchen demos. Switch to one of those rooms to see them.",
+    "photoFull": "View full image"
   },
   "portal": {
     "title": "My portal",

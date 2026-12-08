@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { computeQuote, formatRs, type PackageId, type PricingSettings } from "@/lib/pricing";
@@ -32,6 +33,7 @@ import {
   Check,
   Download,
   Loader2,
+  Maximize2,
   Minus,
   Move,
   Plus,
@@ -41,6 +43,7 @@ import {
   Sofa,
   Trash2,
   Upload,
+  X,
 } from "lucide-react";
 
 const RoomCanvas = dynamic(() => import("./room-canvas").then((mod) => mod.RoomCanvas), {
@@ -52,6 +55,104 @@ type PackageOption = { id: PackageId; name: string; rate: number };
 type StyleOption = { slug: string; nameEn: string; nameUr: string; palette: string[] };
 
 const STEPS = ["stepRoom", "stepSize", "stepOpenings", "stepFurniture", "stepStyle", "stepFinish"] as const;
+
+function PhotoPreview({
+  title,
+  note,
+  fullLabel,
+  styleName,
+  src,
+  fallback,
+}: {
+  title: string;
+  note: string;
+  fullLabel: string;
+  styleName: string;
+  src: string | null;
+  fallback: string;
+}) {
+  const [open, setOpen] = useState(false);
+
+  if (!src) {
+    return (
+      <div className="grid h-full place-items-center bg-card p-8 text-center">
+        <div>
+          <p className="font-display text-xl text-ink">{title}</p>
+          <p className="mx-auto mt-2 max-w-sm text-sm text-muted">{fallback}</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative h-full w-full overflow-hidden bg-[#D8C7A8]">
+      <Image
+        src={src}
+        alt=""
+        fill
+        priority
+        sizes="(max-width: 1024px) 100vw, 700px"
+        className="scale-110 object-cover opacity-45 blur-2xl"
+      />
+      <div className="absolute inset-0 bg-black/10" />
+      <div className="absolute inset-0 flex items-center justify-center p-4">
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="group relative aspect-video w-full overflow-hidden rounded-xl shadow-2xl ring-1 ring-white/40"
+          aria-label={fullLabel}
+        >
+          <Image
+            src={src}
+            alt={title}
+            fill
+            priority
+            sizes="(max-width: 1024px) 100vw, 700px"
+            className="object-cover transition duration-500 group-hover:scale-[1.02]"
+          />
+          <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur">
+            <Maximize2 className="size-3" aria-hidden="true" />
+            {fullLabel}
+          </span>
+        </button>
+      </div>
+      <div className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-ink backdrop-blur">
+        {title}
+      </div>
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent p-4 text-white">
+        <p className="text-[10px] font-bold uppercase tracking-wider text-white/80">{styleName}</p>
+        <p className="mt-1 max-w-md text-xs leading-relaxed text-white/90">{note}</p>
+      </div>
+
+      {open ? (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={title}
+          onClick={() => setOpen(false)}
+        >
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            className="absolute right-4 top-4 rounded-full bg-white/10 p-2 text-white hover:bg-white/20"
+            aria-label="Close"
+          >
+            <X className="size-5" aria-hidden="true" />
+          </button>
+          <Image
+            src={src}
+            alt={title}
+            width={1280}
+            height={720}
+            className="max-h-[90vh] w-auto rounded-xl object-contain shadow-2xl"
+            onClick={(event) => event.stopPropagation()}
+          />
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 export function DesignerStudio({
   settings,
@@ -307,6 +408,9 @@ export function DesignerStudio({
           </button>
           <button type="button" onClick={() => setView("walk")} className={cn("btn btn-sm", view === "walk" ? "btn-primary" : "btn-ghost")}>
             {t("walkMode")}
+          </button>
+          <button type="button" onClick={() => setView("photo")} className={cn("btn btn-sm", view === "photo" ? "btn-primary" : "btn-ghost")}>
+            {t("viewPhoto")}
           </button>
         </div>
       </div>
@@ -675,7 +779,29 @@ export function DesignerStudio({
 
         <div className="order-1 lg:order-2">
           <div className="relative h-[380px] overflow-hidden rounded-2xl border border-line bg-card sm:h-[460px] lg:h-[620px]">
-            {webgl === false ? (
+            {view === "photo" ? (
+              <PhotoPreview
+                title={t("photoTitle")}
+                note={t("photoNote")}
+                fullLabel={t("photoFull")}
+                fallback={t("photoLoungeOnly")}
+                src={
+                  config.room.type === "lounge"
+                    ? "/illustrations/photo-lounge.jpg"
+                    : config.room.type === "bedroom"
+                      ? "/illustrations/photo-bedroom.jpg"
+                      : config.room.type === "kitchen"
+                        ? "/illustrations/photo-kitchen.jpg"
+                        : null
+                }
+                styleName={
+                  (() => {
+                    const active = styles.find((style) => style.slug === config.style.preset);
+                    return active ? pick(locale, active.nameEn, active.nameUr) : config.style.preset;
+                  })()
+                }
+              />
+            ) : webgl === false ? (
               <div className="grid h-full place-items-center p-6 text-center">
                 <div>
                   <img src="/illustrations/style-modern-minimal.svg" alt="" width={800} height={560} className="mx-auto max-h-64 rounded-xl object-cover opacity-70" />
@@ -706,7 +832,7 @@ export function DesignerStudio({
 
             <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
               <span className="rounded-full bg-bg/85 px-2.5 py-1 text-[10px] font-semibold text-muted backdrop-blur">
-                {view === "top" ? t("viewTop") : view === "walk" ? t("walkMode") : t("view3d")}
+                {view === "top" ? t("viewTop") : view === "walk" ? t("walkMode") : view === "photo" ? t("viewPhoto") : t("view3d")}
               </span>
               <span className="rounded-full bg-bg/85 px-2.5 py-1 text-[10px] font-semibold text-muted backdrop-blur">
                 {t("renderNote")}
