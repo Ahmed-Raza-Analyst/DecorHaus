@@ -18,8 +18,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Project notes
 
-- Next.js 16 app on port 12000. Prisma + PostgreSQL; start local DB with `sudo pg_ctlcluster 17 main start` if needed.
-- After schema changes run `npx prisma db push`; reset demo data with `npm run db:reset`.
+- Next.js 16 app on port 12000. Demo uses SQLite at `prisma/demo.db`; no database server is needed.
+- `npm run demo` creates/seeds the demo DB and starts the app. `npm run demo:fresh` resets it. Production schema: `prisma/schema.postgres.prisma`.
 - Checks: `npm run typecheck`, `npm test`, `npm run build`. Lint currently has warnings but no errors.
 - Admin login: owner@decorhaus.pk / DecorHaus#2026. Demo customer OTP phone: 03001234567.
 - Notifications use `src/lib/notifications.ts`; provider keys are env vars, public IDs are in Admin → Settings.

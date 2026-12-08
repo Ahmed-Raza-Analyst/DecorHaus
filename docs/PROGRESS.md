@@ -6,7 +6,7 @@ Last updated: 7 December 2026
 
 | Phase | Status | Delivered |
 | --- | --- | --- |
-| 1. Foundation, bilingual shell and data model | Complete | Next.js 16 app, Prisma/PostgreSQL schema, seed data, English/Urdu locales, RTL layout, Nastaliq display font, locale-aware header/footer, metadata and language switch |
+| 1. Foundation, bilingual shell and data model | Complete | Next.js 16 app, Prisma schema (SQLite demo, PostgreSQL production), seed data, English/Urdu locales, RTL layout, Nastaliq display font, locale-aware header/footer, metadata and language switch |
 | 2. Public marketing content | Complete | Home, services, packages, styles, projects, service areas, ideas, reviews, FAQ, about, process, guarantees, terms, privacy, refunds, partners and contact |
 | 3. Pricing and estimator engine | Complete | Versioned pricing settings, live room calculator, package cards, add-ons, design fees, project management tiers, travel fee and quote snapshots |
 | 4. Availability and booking | Complete | Real staff calendars, weekday availability, time off, slot capacity, booking API, duplicate protection, reference codes, WhatsApp/email confirmations, manage/reschedule/cancel page |
@@ -22,7 +22,8 @@ Last updated: 7 December 2026
 - `npm run build` passes and lists all public, admin and API routes.
 - `npm test` passes 16/16 unit tests.
 - `npm run lint` reports 0 errors (25 pre-existing `<img>`/unused-import warnings).
-- `npx prisma db push` and `npm run db:seed` complete cleanly.
+- `npm run db:push` and `npm run db:seed` complete cleanly on SQLite.
+- `npm run typecheck`, `npm test` and `npm run build` pass with the SQLite client.
 
 ### Public and bilingual routes
 
@@ -74,6 +75,8 @@ English and Urdu routes return 200 for home, services, design, pricing, packages
 
 ## Operational notes
 
+- Demo mode uses `prisma/demo.db`; no PostgreSQL server or `.env` file is required. Run `npm run demo:fresh` to reset it.
+- Production uses `prisma/schema.postgres.prisma` and a PostgreSQL `DATABASE_URL`.
 - Provider secrets are environment variables, not database fields. See `.env.example`.
 - With no WhatsApp or email keys, notifications are stored with the `log` provider so the flow stays testable.
 - AI photo-real renders are optional and off by default. The designer always produces a local SVG/PNG render. The owner can select an AI provider and enable the flag; a live provider call needs the matching key and endpoint before launch.

@@ -26,7 +26,7 @@ export default async function AdminLeadsPage({ searchParams }: { searchParams: P
     where: {
       ...(activeStatus === "ALL" ? {} : { status: activeStatus as "NEW" }),
       ...(q
-        ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { phone: { contains: q } }, { ref: { contains: q, mode: "insensitive" } }, { area: { contains: q, mode: "insensitive" } }] }
+        ? { OR: [{ name: { contains: q } }, { phone: { contains: q } }, { ref: { contains: q } }, { area: { contains: q } }] }
         : {}),
     },
     orderBy: { createdAt: "desc" },
