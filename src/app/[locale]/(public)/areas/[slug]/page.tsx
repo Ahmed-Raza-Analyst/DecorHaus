@@ -28,8 +28,8 @@ export default async function AreaDetailPage({ params }: { params: Promise<{ loc
 
   const name = pick(locale, area.nameEn, area.nameUr);
   const [projects, suppliers] = await Promise.all([
-    prisma.showcaseProject.findMany({ where: { published: true, area: { contains: area.nameEn, mode: "insensitive" } } }),
-    prisma.supplier.findMany({ where: { area: { contains: area.nameEn, mode: "insensitive" } }, take: 4 }),
+    prisma.showcaseProject.findMany({ where: { published: true, area: { contains: area.nameEn } } }),
+    prisma.supplier.findMany({ where: { area: { contains: area.nameEn } }, take: 4 }),
   ]);
 
   return (

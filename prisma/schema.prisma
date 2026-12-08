@@ -2,9 +2,11 @@ generator client {
   provider = "prisma-client-js"
 }
 
+// Demo database: a local SQLite file, no database server required.
+// Production schema: prisma/schema.postgres.prisma
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider = "sqlite"
+  url      = "file:./demo.db"
 }
 
 enum Role {

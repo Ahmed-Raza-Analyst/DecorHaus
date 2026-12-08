@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { SignJWT, jwtVerify } from "jose";
 
 const COOKIE = "dh_session";
-const secret = new TextEncoder().encode(process.env.AUTH_SECRET ?? "");
+const authSecret = process.env.AUTH_SECRET ?? (process.env.NODE_ENV === "production" ? "" : "decorhaus-local-demo-secret");
+const secret = new TextEncoder().encode(authSecret);
 
 export type SessionUser = {
   id: string;
@@ -13,7 +14,7 @@ export type SessionUser = {
 };
 
 export async function createSession(user: SessionUser) {
-  if (!process.env.AUTH_SECRET) throw new Error("AUTH_SECRET is not configured");
+  if (!authSecret) throw new Error("AUTH_SECRET is not configured");
   const token = await new SignJWT({ email: user.email, name: user.name, role: user.role })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(user.id)
@@ -31,7 +32,7 @@ export async function createSession(user: SessionUser) {
 }
 
 export async function getSession(): Promise<SessionUser | null> {
-  if (!process.env.AUTH_SECRET) return null;
+  if (!authSecret) return null;
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
   try {

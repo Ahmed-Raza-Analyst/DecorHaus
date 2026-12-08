@@ -1,6 +1,6 @@
 # DécorHaus
 
-Bilingual (English / Urdu, RTL) interior design website for a Karachi studio. Built with Next.js 16, React 19, Prisma and PostgreSQL.
+Bilingual (English / Urdu, RTL) interior design website for a Karachi studio. Built with Next.js 16, React 19 and Prisma. Demos run on a local SQLite file; production can use PostgreSQL.
 
 ## What is included
 
@@ -16,16 +16,37 @@ Bilingual (English / Urdu, RTL) interior design website for a Karachi studio. Bu
 
 ## Setup
 
+No database server is needed for the demo. The app uses a local SQLite file at `prisma/demo.db`.
+
 ```bash
 npm install
-cp .env.example .env
-# edit DATABASE_URL and AUTH_SECRET
-npx prisma db push
-npm run db:seed
-npm run dev
+npm run demo
 ```
 
-The app runs on <http://localhost:12000>.
+That creates the demo database if needed, seeds it, and starts the app on <http://localhost:12000>.
+
+To start from a clean demo state:
+
+```bash
+npm run demo:fresh
+```
+
+You can still copy `.env.example` to `.env` if you want to change the demo secret or integration keys. The app has safe local defaults without an `.env` file.
+
+### Production database
+
+The demo schema is `prisma/schema.prisma` (SQLite). The PostgreSQL schema is kept at `prisma/schema.postgres.prisma`.
+
+```bash
+# set DATABASE_URL to your PostgreSQL connection string
+npm run db:prod:push
+npm run db:prod:generate
+npm run db:seed
+npm run build
+npm start
+```
+
+Run `npm run db:push` again if you switch back to the SQLite demo.
 
 ### Demo accounts
 
@@ -42,6 +63,8 @@ Admin login: `/admin/login`. Customer portal: `/portal` (`/ur/portal` for Urdu).
 
 | Command | Purpose |
 | --- | --- |
+| `npm run demo` | Create/seed the SQLite demo DB and start Next.js on port 12000 |
+| `npm run demo:fresh` | Reset the SQLite demo DB, reseed, and start |
 | `npm run dev` | Start Next.js on port 12000 |
 | `npm run build` | Production build |
 | `npm run start` | Start the production server |
@@ -49,9 +72,11 @@ Admin login: `/admin/login`. Customer portal: `/portal` (`/ur/portal` for Urdu).
 | `npm run typecheck` | TypeScript check |
 | `npm test` | Vitest unit tests |
 | `npm run test:e2e` | Playwright tests |
-| `npm run db:push` | Push the Prisma schema |
+| `npm run db:push` | Push the SQLite demo schema |
 | `npm run db:seed` | Seed demo content and staff |
-| `npm run db:reset` | Reset and reseed the database |
+| `npm run db:reset` | Reset and reseed the SQLite demo database |
+| `npm run db:prod:push` | Push the PostgreSQL production schema |
+| `npm run db:prod:generate` | Generate the Prisma client for PostgreSQL |
 
 ## Integrations
 
