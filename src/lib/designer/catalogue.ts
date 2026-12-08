@@ -85,7 +85,7 @@ export type StylePreset = {
 };
 
 export const STYLE_PRESETS: StylePreset[] = [
-  { slug: "contemporary-desi", nameEn: "Contemporary Desi", nameUr: "عصری دیسی", wall: "#EFE5D6", floor: "#C9A66B", upholstery: "#D8CBB6", accent: "#8C3B2E", floorType: "wood", wallFinish: "wood" },
+  { slug: "contemporary-desi", nameEn: "Contemporary Pakistani", nameUr: "عصری دیسی", wall: "#EFE5D6", floor: "#C9A66B", upholstery: "#D8CBB6", accent: "#8C3B2E", floorType: "wood", wallFinish: "wood" },
   { slug: "coastal-clifton", nameEn: "Coastal Clifton", nameUr: "ساحلی کلفٹن", wall: "#EAF4F4", floor: "#D8C3A5", upholstery: "#9CC7D6", accent: "#27A9B8", floorType: "marble", wallFinish: "paint" },
   { slug: "modern-minimal", nameEn: "Modern Minimal", nameUr: "جدید سادہ", wall: "#F3F6FC", floor: "#DDE2F0", upholstery: "#C7CEDA", accent: "#141A33", floorType: "terrazzo", wallFinish: "paint" },
   { slug: "boho-rooftop", nameEn: "Boho Rooftop", nameUr: "بوہو چھت", wall: "#F7F1E3", floor: "#B5653A", upholstery: "#E9D8A6", accent: "#2E6B57", floorType: "tiles", wallFinish: "wallpaper" },

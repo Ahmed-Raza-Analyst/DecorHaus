@@ -6,7 +6,7 @@ export const showcaseProjects = [
     category: "Homes",
     area: "Bahadurabad",
     budgetBand: "Rs 1–2 lakh",
-    style: "Contemporary Desi",
+    style: "Contemporary Pakistani",
     daysPromised: 10,
     daysDelivered: 10,
     descriptionEn:
@@ -14,7 +14,7 @@ export const showcaseProjects = [
     descriptionUr:
       "بہادرآباد کے پرانے فلیٹ کا 150 مربع فٹ لاؤنج۔ خاندانی صوفہ رکھا، اسے دھلنے والے لینن میں دوبارہ گدایا، ٹی وی کے پیچھے کاشی ڈاڈو لگایا اور پرانی ٹیوب لائٹس کی جگہ یو پی ایس کے لیے موزوں ایل ای ڈی لگائی۔",
     images: [
-      { src: "/illustrations/project-lounge-desi.svg", altEn: "Illustration of a warm desi lounge with a kashi feature wall", altUr: "کاشی فیچر وال کے ساتھ گرم دیسی لاؤنج کی مثال", illustration: true },
+      { src: "/illustrations/project-lounge-desi.svg", altEn: "Illustration of a warm Pakistani lounge with a kashi feature wall", altUr: "کاشی فیچر وال کے ساتھ گرم دیسی لاؤنج کی مثال", illustration: true },
       { src: "/illustrations/project-lounge-detail.svg", altEn: "Illustration of the kashi tile detail and sofa fabric", altUr: "کاشی ٹائل اور صوفے کے کپڑے کی تفصیل", illustration: true },
     ],
     beforeAfter: { before: "/illustrations/before-lounge.svg", after: "/illustrations/project-lounge-desi.svg", illustration: true },
@@ -133,7 +133,7 @@ export const showcaseProjects = [
     category: "Offices",
     area: "North Nazimabad",
     budgetBand: "Rs 2–3 lakh",
-    style: "Contemporary Desi",
+    style: "Contemporary Pakistani",
     daysPromised: 16,
     daysDelivered: 15,
     descriptionEn:
@@ -417,7 +417,7 @@ export const packages = [
 export const styles = [
   {
     slug: "contemporary-desi",
-    nameEn: "Contemporary Desi",
+    nameEn: "Contemporary Pakistani",
     nameUr: "عصری دیسی",
     descriptionEn: "Warm woods, block-print textiles and a kashi accent, kept calm and modern.",
     descriptionUr: "گرم لکڑی، بلاک پرنٹ کپڑے اور کاشی کا لمس، پرسکون اور جدید انداز میں۔",
@@ -583,7 +583,7 @@ export const suppliers = [
 ];
 
 export const products = [
-  { sku: "SOFA-3S-DESI", name: "Three-seat desi sofa", category: "Seating", unit: "pc", price: 92000, leadTime: "12 days", supplier: "Karachi Woodworks" },
+  { sku: "SOFA-3S-DESI", name: "Three-seat Pakistani sofa", category: "Seating", unit: "pc", price: 92000, leadTime: "12 days", supplier: "Karachi Woodworks" },
   { sku: "SOFA-2S-LINEN", name: "Two-seat linen sofa", category: "Seating", unit: "pc", price: 64000, leadTime: "10 days", supplier: "Karachi Woodworks" },
   { sku: "SOFA-L-BOHO", name: "Boho L-shaped sofa", category: "Seating", unit: "pc", price: 128000, leadTime: "15 days", supplier: "Karachi Woodworks" },
   { sku: "CHAIR-ACCENT", name: "Accent armchair", category: "Seating", unit: "pc", price: 38000, leadTime: "8 days", supplier: "Karachi Woodworks" },
